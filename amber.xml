@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language SYSTEM "language.dtd">
+<language name="Amber"
+          version="1"
+          kateversion="5.1"
+          section="Scripts"
+          extensions="*.ab"
+          mimetype="text/x-amber-source"
+          casesensitive="1"
+          author="Amber Language Team"
+          license="LGPL">
+
+  <highlighting>
+
+    <list name="keywords">
+      <item>and</item>
+      <item>as</item>
+      <item>break</item>
+      <item>const</item>
+      <item>continue</item>
+      <item>else</item>
+      <item>exited</item>
+      <item>fail</item>
+      <item>failed</item>
+      <item>for</item>
+      <item>from</item>
+      <item>fun</item>
+      <item>if</item>
+      <item>import</item>
+      <item>in</item>
+      <item>is</item>
+      <item>let</item>
+      <item>loop</item>
+      <item>main</item>
+      <item>not</item>
+      <item>or</item>
+      <item>pub</item>
+      <item>ref</item>
+      <item>return</item>
+      <item>silent</item>
+      <item>status</item>
+      <item>succeeded</item>
+      <item>sudo</item>
+      <item>suppress</item>
+      <item>test</item>
+      <item>then</item>
+      <item>trust</item>
+      <item>unsafe</item>
+      <item>while</item>
+    </list>
+
+    <list name="builtins">
+      <item>await</item>
+      <item>cd</item>
+      <item>clear</item>
+      <item>cp</item>
+      <item>echo</item>
+      <item>exit</item>
+      <item>len</item>
+      <item>lines</item>
+      <item>ls</item>
+      <item>mv</item>
+      <item>nameof</item>
+      <item>pid</item>
+      <item>pwd</item>
+      <item>rm</item>
+      <item>sleep</item>
+      <item>touch</item>
+    </list>
+
+    <list name="types">
+      <item>Text</item>
+    </list>
+
+    <contexts>
+
+      <!-- Shebang -->
+      <context name="Shebang" attribute="Normal Text" lineEndContext="Normal" lineEmptyContext="Normal" fallthrough="true" fallthroughContext="Normal">
+        <Detect2Chars column="0" char="#" char1="!" context="ShebangLine" attribute="Comment" />
+      </context>
+      <context name="ShebangLine" attribute="Comment" lineEndContext="#pop"/>
+
+      <!-- String -->
+      <context name="String" attribute="String" lineEndContext="#pop">
+        <RegExpr attribute="String" String="\\[\\&quot;nrt]"/>
+        <DetectChar attribute="String" char="&quot;" context="#pop"/>
+      </context>
+
+      <!-- Normal -->
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars column="0" char="#" char1="!" attribute="Comment" context="Shebang"/>
+        <RegExpr attribute="Comment" String="//.*$"/>
+        <keyword attribute="Keyword" String="keywords"/>
+        <keyword attribute="Built-in Objects" String="builtins"/>
+        <keyword attribute="Data Type" String="types"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <Int attribute="Number"/>
+        <RegExpr attribute="Variable" String="[A-Za-z_][A-Za-z0-9_]*"/>
+        <RegExpr attribute="Operator" String="(==|!=|&lt;=|&gt;=|[+*/%&lt;&gt;?=])"/>
+        <DetectChar attribute="Symbol" char="("/>
+        <DetectChar attribute="Symbol" char=")"/>
+        <DetectChar attribute="Symbol" char="{"/>
+        <DetectChar attribute="Symbol" char="}"/>
+        <DetectChar attribute="Symbol" char="["/>
+        <DetectChar attribute="Symbol" char="]"/>
+      </context>
+
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false" />
+      <itemData name="Keyword" defStyleNum="dsKeyword" spellChecking="false" />
+      <itemData name="Built-in Objects" defStyleNum="dsBuiltIn" spellChecking="false" />
+      <itemData name="Data Type" defStyleNum="dsDataType" spellChecking="false" />
+      <itemData name="String" defStyleNum="dsString" />
+      <itemData name="Comment" defStyleNum="dsComment" />
+      <itemData name="Number" defStyleNum="dsDecVal" spellChecking="false" />
+      <itemData name="Variable" defStyleNum="dsVariable" spellChecking="false" />
+      <itemData name="Operator" defStyleNum="dsOperator" spellChecking="false" />
+      <itemData name="Symbol" defStyleNum="dsChar" spellChecking="false" />
+    </itemDatas>
+
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start="//" position="afterwhitespace"/>
+      <comment name="multiLine" start="/*" end="*/" region="Comment" />
+    </comments>
+    <keywords casesensitive="1" />
+  </general>
+
+</language>
