@@ -129,7 +129,7 @@ def generate_xml(keywords, builtins, types):
     return "".join(xml)
 
 def main():
-    base_path = Path(__file__).parent.parent
+    base_path = Path(__file__).parent
     grammar_path = base_path / "grammar.ebnf"
     output_path = base_path / "data" / "syntax" / "amber.xml"
 
