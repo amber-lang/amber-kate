@@ -150,13 +150,21 @@ def generate_xml(lists):
       <context name="Command" attribute="Command" lineEndContext="#stay">
         <RegExpr attribute="Escape" String="\\\\."/>
         <DetectChar attribute="Interpolation" char="{{" context="Interpolation"/>
-        <RegExpr attribute="Command Option" String="(?&lt;=[\\s$])--?[A-Za-z0-9][A-Za-z0-9_-]*"/>
+        <RegExpr attribute="Command Option" String="(?:^|(?&lt;=[\\s$]))--?[A-Za-z0-9][A-Za-z0-9_-]*"/>
         <DetectChar attribute="Command" char="$" context="#pop"/>
       </context>
 
       <!-- Interpolated expression inside a string or command -->
       <context name="Interpolation" attribute="Normal Text" lineEndContext="#stay">
         <DetectChar attribute="Interpolation" char="}}" context="#pop"/>
+        <DetectChar attribute="Symbol" char="{{" context="InterpolationBlock" beginRegion="Brace"/>
+        <IncludeRules context="Normal"/>
+      </context>
+
+      <!-- Block nested in an interpolation, e.g. a `failed {{ ... }}` handler -->
+      <context name="InterpolationBlock" attribute="Normal Text" lineEndContext="#stay">
+        <DetectChar attribute="Symbol" char="}}" context="#pop" endRegion="Brace"/>
+        <DetectChar attribute="Symbol" char="{{" context="InterpolationBlock" beginRegion="Brace"/>
         <IncludeRules context="Normal"/>
       </context>
 
@@ -202,11 +210,19 @@ def generate_xml(lists):
 '''
 
 
+def default_grammar(base_path: Path) -> Path:
+    """`grammar.ebnf` next to the script, or in the parent folder (Amber's `scripts/` layout)."""
+    for candidate in (base_path / "grammar.ebnf", base_path.parent / "grammar.ebnf"):
+        if candidate.exists():
+            return candidate
+    return base_path / "grammar.ebnf"
+
+
 def main():
-    base_path = Path(__file__).parent
+    base_path = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("grammar", nargs="?", type=Path, default=base_path / "grammar.ebnf",
-                        help="path to Amber's grammar.ebnf (default: next to this script)")
+    parser.add_argument("grammar", nargs="?", type=Path, default=default_grammar(base_path),
+                        help="path to Amber's grammar.ebnf (default: next to this script or in its parent folder)")
     parser.add_argument("--no-install", action="store_true",
                         help="only write data/syntax/amber.xml, do not install it for the current user")
     args = parser.parse_args()

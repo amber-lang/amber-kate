@@ -159,13 +159,21 @@
       <context name="Command" attribute="Command" lineEndContext="#stay">
         <RegExpr attribute="Escape" String="\\."/>
         <DetectChar attribute="Interpolation" char="{" context="Interpolation"/>
-        <RegExpr attribute="Command Option" String="(?&lt;=[\s$])--?[A-Za-z0-9][A-Za-z0-9_-]*"/>
+        <RegExpr attribute="Command Option" String="(?:^|(?&lt;=[\s$]))--?[A-Za-z0-9][A-Za-z0-9_-]*"/>
         <DetectChar attribute="Command" char="$" context="#pop"/>
       </context>
 
       <!-- Interpolated expression inside a string or command -->
       <context name="Interpolation" attribute="Normal Text" lineEndContext="#stay">
         <DetectChar attribute="Interpolation" char="}" context="#pop"/>
+        <DetectChar attribute="Symbol" char="{" context="InterpolationBlock" beginRegion="Brace"/>
+        <IncludeRules context="Normal"/>
+      </context>
+
+      <!-- Block nested in an interpolation, e.g. a `failed { ... }` handler -->
+      <context name="InterpolationBlock" attribute="Normal Text" lineEndContext="#stay">
+        <DetectChar attribute="Symbol" char="}" context="#pop" endRegion="Brace"/>
+        <DetectChar attribute="Symbol" char="{" context="InterpolationBlock" beginRegion="Brace"/>
         <IncludeRules context="Normal"/>
       </context>
 

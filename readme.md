@@ -9,9 +9,9 @@ Put the `amber.xml` in the folder based on the [KDE documentation](https://inven
 The `generate_syntax.py` script reads Amber's `grammar.ebnf` to update the lists of keywords, builtins, command modifiers, failure handlers, types and constants, then writes `data/syntax/amber.xml` and installs it in the local user folder on Linux.
 
 ```sh
-# Script placed in Amber's scripts folder (reads ./grammar.ebnf next to it)
+# Script placed in Amber's scripts folder: finds grammar.ebnf in the repository root
 python3 generate_syntax.py
-# Or point it at Amber's grammar and skip the installation step
+# Or pass the grammar explicitly (relative to the working directory) and skip the installation step
 python3 generate_syntax.py ../amber/grammar.ebnf --no-install
 ```
 
