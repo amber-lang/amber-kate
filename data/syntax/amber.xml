@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE language SYSTEM "language.dtd">
+<!DOCTYPE language>
 <language name="Amber"
-          version="1"
-          kateversion="5.1"
+          version="2"
+          kateversion="5.62"
           section="Scripts"
           extensions="*.ab"
           mimetype="text/x-amber-source"
@@ -11,43 +11,6 @@
           license="LGPL">
 
   <highlighting>
-
-    <list name="keywords">
-      <item>and</item>
-      <item>as</item>
-      <item>break</item>
-      <item>const</item>
-      <item>continue</item>
-      <item>else</item>
-      <item>exited</item>
-      <item>fail</item>
-      <item>failed</item>
-      <item>for</item>
-      <item>from</item>
-      <item>fun</item>
-      <item>if</item>
-      <item>import</item>
-      <item>in</item>
-      <item>is</item>
-      <item>let</item>
-      <item>loop</item>
-      <item>main</item>
-      <item>not</item>
-      <item>or</item>
-      <item>pub</item>
-      <item>ref</item>
-      <item>return</item>
-      <item>silent</item>
-      <item>status</item>
-      <item>succeeded</item>
-      <item>sudo</item>
-      <item>suppress</item>
-      <item>test</item>
-      <item>then</item>
-      <item>trust</item>
-      <item>unsafe</item>
-      <item>while</item>
-    </list>
 
     <list name="builtins">
       <item>await</item>
@@ -66,46 +29,144 @@
       <item>pid</item>
       <item>pwd</item>
       <item>rm</item>
+      <item>shellname</item>
+      <item>shellversion</item>
       <item>sleep</item>
+      <item>status</item>
       <item>touch</item>
     </list>
 
+    <list name="modifiers">
+      <item>silent</item>
+      <item>sudo</item>
+      <item>suppress</item>
+      <item>trust</item>
+      <item>unsafe</item>
+    </list>
+
+    <list name="handlers">
+      <item>exited</item>
+      <item>failed</item>
+      <item>succeeded</item>
+    </list>
+
+    <list name="control">
+      <item>break</item>
+      <item>continue</item>
+      <item>else</item>
+      <item>fail</item>
+      <item>for</item>
+      <item>if</item>
+      <item>in</item>
+      <item>loop</item>
+      <item>return</item>
+      <item>then</item>
+      <item>while</item>
+    </list>
+
+    <list name="imports">
+      <item>from</item>
+      <item>import</item>
+    </list>
+
+    <list name="operators">
+      <item>and</item>
+      <item>as</item>
+      <item>is</item>
+      <item>not</item>
+      <item>or</item>
+    </list>
+
+    <list name="keywords">
+      <item>const</item>
+      <item>fun</item>
+      <item>let</item>
+      <item>main</item>
+      <item>pub</item>
+      <item>ref</item>
+      <item>test</item>
+    </list>
+
     <list name="types">
+      <item>Bool</item>
+      <item>Int</item>
+      <item>Null</item>
+      <item>Num</item>
       <item>Text</item>
+    </list>
+
+    <list name="constants">
+      <item>false</item>
+      <item>null</item>
+      <item>true</item>
     </list>
 
     <contexts>
 
-      <!-- Shebang -->
-      <context name="Shebang" attribute="Normal Text" lineEndContext="Normal" lineEmptyContext="Normal" fallthrough="true" fallthroughContext="Normal">
-        <Detect2Chars column="0" char="#" char1="!" context="ShebangLine" attribute="Comment" />
-      </context>
-      <context name="ShebangLine" attribute="Comment" lineEndContext="#pop"/>
-
-      <!-- String -->
-      <context name="String" attribute="String" lineEndContext="#pop">
-        <RegExpr attribute="String" String="\\[\\&quot;nrt]"/>
-        <DetectChar attribute="String" char="&quot;" context="#pop"/>
-      </context>
-
       <!-- Normal -->
       <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
         <DetectSpaces/>
-        <Detect2Chars column="0" char="#" char1="!" attribute="Comment" context="Shebang"/>
-        <RegExpr attribute="Comment" String="//.*$"/>
+        <RegExpr attribute="Shebang" String="^#!.*$" column="0"/>
+        <StringDetect attribute="Doc Comment" String="///" context="DocComment"/>
+        <Detect2Chars attribute="Comment" char="/" char1="/" context="Comment"/>
+        <RegExpr attribute="Attribute" String="#\[[A-Za-z_][A-Za-z0-9_]*\]"/>
+        <DetectChar attribute="String" char="&quot;" context="String"/>
+        <DetectChar attribute="Command" char="$" context="Command"/>
+        <WordDetect attribute="Keyword" String="fun" context="FunctionName"/>
+        <keyword attribute="Control Flow" String="control"/>
+        <keyword attribute="Import" String="imports"/>
+        <keyword attribute="Handler" String="handlers"/>
+        <keyword attribute="Modifier" String="modifiers"/>
+        <keyword attribute="Operator" String="operators"/>
         <keyword attribute="Keyword" String="keywords"/>
         <keyword attribute="Built-in Objects" String="builtins"/>
         <keyword attribute="Data Type" String="types"/>
-        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <keyword attribute="Constant" String="constants"/>
+        <RegExpr attribute="Float" String="\b[0-9]+\.[0-9]+\b|(?&lt;![\w.])\.[0-9]+\b"/>
         <Int attribute="Number"/>
-        <RegExpr attribute="Variable" String="[A-Za-z_][A-Za-z0-9_]*"/>
-        <RegExpr attribute="Operator" String="(==|!=|&lt;=|&gt;=|[+*/%&lt;&gt;?=])"/>
-        <DetectChar attribute="Symbol" char="("/>
-        <DetectChar attribute="Symbol" char=")"/>
-        <DetectChar attribute="Symbol" char="{"/>
-        <DetectChar attribute="Symbol" char="}"/>
-        <DetectChar attribute="Symbol" char="["/>
-        <DetectChar attribute="Symbol" char="]"/>
+        <RegExpr attribute="Function" String="\b[A-Za-z_][A-Za-z0-9_]*(?=\()"/>
+        <RegExpr attribute="Variable" String="\b[A-Za-z_][A-Za-z0-9_]*\b"/>
+        <RegExpr attribute="Operator" String="\.\.=?|[-+*/%]=?|[=!&lt;&gt;]=|[&lt;&gt;=|?]"/>
+        <DetectChar attribute="Symbol" char="{" beginRegion="Brace"/>
+        <DetectChar attribute="Symbol" char="}" endRegion="Brace"/>
+        <AnyChar attribute="Symbol" String="()[],:;"/>
+      </context>
+
+      <!-- Function name after `fun` -->
+      <context name="FunctionName" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">
+        <DetectSpaces/>
+        <RegExpr attribute="Function" String="[A-Za-z_][A-Za-z0-9_]*" context="#pop"/>
+      </context>
+
+      <!-- Comments -->
+      <context name="Comment" attribute="Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+      <context name="DocComment" attribute="Doc Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+
+      <!-- String (may span lines) -->
+      <context name="String" attribute="String" lineEndContext="#stay">
+        <RegExpr attribute="Escape" String="\\."/>
+        <DetectChar attribute="Interpolation" char="{" context="Interpolation"/>
+        <DetectChar attribute="String" char="&quot;" context="#pop"/>
+      </context>
+
+      <!-- Command (may span lines) -->
+      <context name="Command" attribute="Command" lineEndContext="#stay">
+        <RegExpr attribute="Escape" String="\\."/>
+        <DetectChar attribute="Interpolation" char="{" context="Interpolation"/>
+        <RegExpr attribute="Command Option" String="(?&lt;=[\s$])--?[A-Za-z0-9][A-Za-z0-9_-]*"/>
+        <DetectChar attribute="Command" char="$" context="#pop"/>
+      </context>
+
+      <!-- Interpolated expression inside a string or command -->
+      <context name="Interpolation" attribute="Normal Text" lineEndContext="#stay">
+        <DetectChar attribute="Interpolation" char="}" context="#pop"/>
+        <IncludeRules context="Normal"/>
       </context>
 
     </contexts>
@@ -113,14 +174,28 @@
     <itemDatas>
       <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false" />
       <itemData name="Keyword" defStyleNum="dsKeyword" spellChecking="false" />
+      <itemData name="Control Flow" defStyleNum="dsControlFlow" spellChecking="false" />
+      <itemData name="Import" defStyleNum="dsImport" spellChecking="false" />
+      <itemData name="Handler" defStyleNum="dsControlFlow" spellChecking="false" />
+      <itemData name="Modifier" defStyleNum="dsExtension" spellChecking="false" />
       <itemData name="Built-in Objects" defStyleNum="dsBuiltIn" spellChecking="false" />
+      <itemData name="Function" defStyleNum="dsFunction" spellChecking="false" />
       <itemData name="Data Type" defStyleNum="dsDataType" spellChecking="false" />
-      <itemData name="String" defStyleNum="dsString" />
-      <itemData name="Comment" defStyleNum="dsComment" />
+      <itemData name="Constant" defStyleNum="dsConstant" spellChecking="false" />
       <itemData name="Number" defStyleNum="dsDecVal" spellChecking="false" />
+      <itemData name="Float" defStyleNum="dsFloat" spellChecking="false" />
+      <itemData name="String" defStyleNum="dsString" />
+      <itemData name="Escape" defStyleNum="dsSpecialChar" spellChecking="false" />
+      <itemData name="Interpolation" defStyleNum="dsSpecialChar" spellChecking="false" />
+      <itemData name="Command" defStyleNum="dsSpecialString" spellChecking="false" />
+      <itemData name="Command Option" defStyleNum="dsAttribute" spellChecking="false" />
+      <itemData name="Comment" defStyleNum="dsComment" />
+      <itemData name="Doc Comment" defStyleNum="dsDocumentation" />
+      <itemData name="Shebang" defStyleNum="dsPreprocessor" spellChecking="false" />
+      <itemData name="Attribute" defStyleNum="dsPreprocessor" spellChecking="false" />
       <itemData name="Variable" defStyleNum="dsVariable" spellChecking="false" />
       <itemData name="Operator" defStyleNum="dsOperator" spellChecking="false" />
-      <itemData name="Symbol" defStyleNum="dsChar" spellChecking="false" />
+      <itemData name="Symbol" defStyleNum="dsNormal" spellChecking="false" />
     </itemDatas>
 
   </highlighting>
@@ -128,7 +203,6 @@
   <general>
     <comments>
       <comment name="singleLine" start="//" position="afterwhitespace"/>
-      <comment name="multiLine" start="/*" end="*/" region="Comment" />
     </comments>
     <keywords casesensitive="1" />
   </general>
